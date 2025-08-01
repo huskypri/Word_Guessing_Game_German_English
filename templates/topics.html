@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Topic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .dark-mode #theme-toggle {
+            background: #333;
+            color: #fff;
+        }
+        .dark-mode {
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3.5rem;
+            border-radius: 28px;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.08),
+                0 20px 60px rgba(0,0,0,0.06),
+                inset 0 -3px 0 rgba(0,0,0,0.02);
+            text-align: center;
+            margin: 2rem auto;
+            max-width: 1200px;
+            width: 95%;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            background: linear-gradient(180deg, 
+                rgba(33, 150, 243, 0.08) 0%,
+                rgba(33, 150, 243, 0) 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .dark-mode .container {
+            background: rgba(35, 37, 38, 0.95);
+            color: #fff;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.25),
+                0 20px 60px rgba(0,0,0,0.2),
+                inset 0 -3px 0 rgba(255,255,255,0.02);
+        }
+        
+        .dark-mode .container::before {
+            background: linear-gradient(180deg, 
+                rgba(33, 150, 243, 0.15) 0%,
+                rgba(33, 150, 243, 0) 100%);
+        }
+        
+        h2 {
+            margin-bottom: 3rem;
+            color: #1565C0;
+            font-weight: 800;
+            font-size: 2.8em;
+            letter-spacing: -0.02em;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(21, 101, 192, 0.1);
+            display: inline-block;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #1565C0, #42A5F5);
+            border-radius: 2px;
+        }
+        
+        .dark-mode h2 { 
+            color: #90CAF9;
+            text-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+        }
+        
+        .dark-mode h2::after {
+            background: linear-gradient(90deg, #90CAF9, #42A5F5);
+        }
+        .search-bar {
+            margin-bottom: 3rem;
+            width: 100%;
+            max-width: 500px;
+            padding: 1.2rem 1.8rem;
+            font-size: 1.15em;
+            border-radius: 18px;
+            border: 2px solid #e0e0e0;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 15px rgba(0,0,0,0.05),
+                0 2px 5px rgba(0,0,0,0.03);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .search-bar:focus {
+            border-color: #1565C0;
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 20px rgba(21, 101, 192, 0.1),
+                0 4px 8px rgba(21, 101, 192, 0.05);
+        }
+        
+        .dark-mode .search-bar {
+            background: rgba(48, 48, 48, 0.9);
+            border-color: #444;
+            color: #fff;
+            box-shadow: 
+                0 4px 15px rgba(0,0,0,0.2),
+                0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .dark-mode .search-bar:focus {
+            border-color: #42A5F5;
+            box-shadow: 
+                0 8px 20px rgba(33, 150, 243, 0.15),
+                0 4px 8px rgba(33, 150, 243, 0.1);
+        }
+        .dark-mode .search-bar {
+            background: #333;
+            color: #fff;
+            border: 1.5px solid #555;
+        }
+        .topics-group {
+            margin-bottom: 2.5rem;
+        }
+        .group-header {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem 0;
+            color: #444;
+            text-align: left;
+        }
+        .dark-mode .group-header { color: #eee; }
+        .topics-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+            padding: 1.5rem 0;
+            justify-content: center;
+            align-items: stretch;
+        }
+        .topic-btn {
+            display: flex;
+            align-items: center;
+            min-height: 72px;
+            width: 100%;
+            padding: 1.2rem 1.8rem;
+            font-size: 1.15em;
+            font-weight: 600;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #42a5f5 0%, #2196f3 100%);
+            color: #fff;
+            box-shadow: 
+                0 4px 15px rgba(66,165,245,0.15),
+                0 2px 8px rgba(66,165,245,0.1),
+                inset 0 -2px 0 rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            outline: none;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 0.5s forwards;
+            text-align: left;
+        }
+        .topic-btn .topic-icon { 
+            font-size: 1.4em;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            margin-right: 1rem;
+            transition: all 0.3s ease;
+        }
+        .topic-btn .badge { 
+            margin-left: auto;
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 0.3em 0.8em;
+            transition: all 0.3s ease;
+        }
+        .topic-btn:hover, .topic-btn:focus {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 8px 25px rgba(66,165,245,0.25),
+                0 4px 12px rgba(66,165,245,0.15),
+                inset 0 -2px 0 rgba(0,0,0,0.12);
+            z-index: 2;
+            background: linear-gradient(135deg, #64b5f6 0%, #2196f3 100%);
+        }
+        .topic-btn[data-color] { 
+            background: linear-gradient(135deg, var(--topic-color, #42a5f5) 0%, color-mix(in srgb, var(--topic-color, #42a5f5) 70%, #000) 100%); 
+        }
+        .topic-btn[data-color]:hover, .topic-btn[data-color]:focus {
+            filter: brightness(1.1) saturate(1.2);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--topic-color, #42a5f5) 85%, #fff) 0%, var(--topic-color, #42a5f5) 100%);
+        }
+        .topic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .topic-btn:hover::before {
+            opacity: 1;
+        }
+        .topic-preview {
+            position: absolute;
+            left: 50%;
+            top: 110%;
+            transform: translateX(-50%);
+            background: #fff;
+            color: #222;
+            padding: 0.7em 1.2em;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+            font-size: 0.98em;
+            min-width: 220px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.18s;
+            z-index: 10;
+        }
+        .dark-mode .topic-preview {
+            background: #333;
+            color: #fff;
+        }
+        .topic-btn.show-preview .topic-preview {
+            opacity: 1;
+        }
+        .random-btn {
+            background: linear-gradient(135deg, #ff9800 0%, #f44336 100%);
+            color: #fff;
+            font-size: 1.15em;
+            font-weight: 600;
+            border: none;
+            border-radius: 20px;
+            padding: 1.2rem 2.5rem;
+            margin-bottom: 3rem;
+            cursor: pointer;
+            box-shadow: 
+                0 4px 15px rgba(255,152,0,0.2),
+                0 2px 8px rgba(255,152,0,0.1),
+                inset 0 -2px 0 rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            min-height: 72px;
+            position: relative;
+            overflow: hidden;
+        }
+        .random-btn:hover, .random-btn:focus {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 8px 25px rgba(255,152,0,0.3),
+                0 4px 12px rgba(255,152,0,0.2),
+                inset 0 -2px 0 rgba(0,0,0,0.12);
+            background: linear-gradient(135deg, #ffa726 0%, #ff5722 100%);
+        }
+        .random-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .random-btn:hover::before {
+            opacity: 1;
+        }
+        .dark-mode .random-btn {
+            background: linear-gradient(90deg, #ffb74d 0%, #e57373 100%);
+        }
+        
+        .random-btn svg {
+            width: 24px;
+            height: 24px;
+            margin-right: 8px;
+        }
+        .dark-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: 2.5rem;
+            background: #222;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            transition: background 0.2s;
+        }
+        .dark-mode .dark-toggle {
+            background: #fff;
+            color: #222;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 900px) {
+            .container { padding: 1rem; }
+            .topics-list { gap: 0.7rem; }
+            .topic-btn { font-size: 1em; padding: 0.8rem 1.2rem; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 0.5rem; }
+            .topic-btn, .random-btn { width: 100%; font-size: 1em; }
+            .dark-toggle { right: 1rem; top: 1rem; }
+        }
+    </style>
+    <script src="/static/topic_icons_and_info.js"></script>
+    <script src="/static/topic_icons.js"></script>
+    <style>
+        .topic-svg-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 8px;
+        }
+        
+        .topic-btn {
+            background: var(--topic-gradient, linear-gradient(135deg, #42a5f5, #1976d2)) !important;
+        }
+        
+        .topic-btn:hover .topic-svg-icon {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 2px rgba(255,255,255,0.5));
+        }
+        
+        .topic-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .topic-btn:hover .topic-icon-wrapper {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.05);
+        }
+
+        /* Mode Selection Overlay Styles */
+        .mode-selection-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .mode-selection-overlay.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .mode-selection-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .mode-header {
+            position: relative;
+            margin-bottom: 2rem;
+            text-align: center;
+            padding-top: 1rem;
+        }
+
+        .back-button {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            background: white;
+            border: none;
+            color: #1565C0;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 1010;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background: #f8f8f8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .back-button svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .selected-topic {
+            color: #1565C0;
+            font-weight: bold;
+        }
+
+        .mode-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mode-btn {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+        }
+
+        .mode-btn.easy-mode {
+            border-color: #4CAF50;
+        }
+
+        .mode-btn.hard-mode {
+            border-color: #f44336;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .mode-icon {
+            font-size: 2rem;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: #f5f5f5;
+            border-radius: 12px;
+        }
+
+        .mode-info {
+            flex: 1;
+        }
+
+        .mode-title {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .mode-desc {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .dark-mode .mode-selection-content {
+            background: #333;
+            color: white;
+        }
+
+        .dark-mode .mode-btn {
+            background: #444;
+            border-color: #555;
+        }
+
+        .dark-mode .mode-icon {
+            background: #555;
+        }
+
+        .dark-mode .mode-desc {
+            color: #aaa;
+        }
+
+        .dark-mode .back-button {
+            color: #aaa;
+        }
+
+        .dark-mode .back-button:hover {
+            background: #444;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="dark-toggle" id="darkToggle" title="Toggle dark mode">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+            <path fill="currentColor" d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+        </svg>
+    </button>
+    <div class="container">
+        <h2>Select a Topic</h2>
+        <input class="search-bar" id="searchBar" type="text" placeholder="Search topics..." oninput="filterTopics()" />
+        <button class="random-btn" onclick="randomTopic()">
+            <svg viewBox="0 0 24 24" width="24" height="24" style="margin-right: 8px;">
+                <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9c-.83 0-1.5-.67-1.5-1.5S6.67 6 7.5 6s1.5.67 1.5 1.5S8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z"/>
+            </svg>
+            Surprise Me!
+        </button>
+        <div id="topicsList" class="topics-list">
+        {% for topic in topics %}
+          <button class="topic-btn" data-topic="{{ topic }}" style="--topic-gradient: {{ (TOPIC_META[topic].gradient if topic in TOPIC_META else 'linear-gradient(135deg, #42a5f5, #1976d2)') }};">
+            <div class="topic-icon-wrapper" id="icon-{{ topic }}">
+                <script>
+                    document.getElementById('icon-{{ topic }}').innerHTML = window.TOPIC_ICONS['{{ topic }}'] || '<span class="topic-icon">📚</span>';
+                </script>
+            </div>
+            <span>{{ topic }}</span>
+          </button>
+        {% endfor %}
+        </div>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.topic-btn').forEach(btn => {
+        btn.onclick = function() {
+          const topic = this.getAttribute('data-topic');
+          showModeDialog(topic);
+        };
+        
+        // Add preview on hover/focus
+        const topic = btn.getAttribute('data-topic');
+        const meta = window.TOPIC_META && window.TOPIC_META[topic] ? window.TOPIC_META[topic] : {};
+        const preview = document.createElement('div');
+        preview.className = 'topic-preview';
+        preview.textContent = meta.desc || 'No description.';
+        btn.appendChild(preview);
+        btn.onmouseenter = () => btn.classList.add('show-preview');
+        btn.onmouseleave = () => btn.classList.remove('show-preview');
+        btn.onfocus = () => btn.classList.add('show-preview');
+        btn.onblur = () => btn.classList.remove('show-preview');
+      });
+    });
+
+    function showModeDialog(topic) {
+      // Create the mode selection overlay with a sliding animation
+      const modeDiv = document.createElement('div');
+      modeDiv.className = 'mode-selection-overlay';
+      modeDiv.innerHTML = `
+        <button class="back-button">
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+          </svg>
+        </button>
+        <div class="mode-selection-content">
+          <div class="mode-header">
+            <h2>Choose Mode for<br><span class="selected-topic">${topic}</span></h2>
+          </div>
+          <div class="mode-buttons">
+            <button class="mode-btn easy-mode">
+              <span class="mode-icon">🌟</span>
+              <div class="mode-info">
+                <span class="mode-title">Easy Mode</span>
+                <span class="mode-desc">Perfect for learning and practice</span>
+              </div>
+            </button>
+            <button class="mode-btn hard-mode">
+              <span class="mode-icon">🎯</span>
+              <div class="mode-info">
+                <span class="mode-title">Hard Mode</span>
+                <span class="mode-desc">Challenge yourself</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+      
+      // Add the mode selection to the page
+      document.body.appendChild(modeDiv);
+      
+      // Trigger the sliding animation
+      requestAnimationFrame(() => {
+        modeDiv.classList.add('visible');
+      });
+
+      // Handle back button click
+      modeDiv.querySelector('.back-button').onclick = function() {
+        modeDiv.classList.remove('visible');
+        setTimeout(() => {
+          document.body.removeChild(modeDiv);
+        }, 300); // Match this with the CSS transition duration
+      };
+      
+      // Mode selection handlers
+      modeDiv.querySelector('.easy-mode').onclick = function() {
+        setTopicAndMode(topic, 'easy');
+      };
+      
+      modeDiv.querySelector('.hard-mode').onclick = function() {
+        setTopicAndMode(topic, 'hard');
+      };
+    }
+
+    function setTopicAndMode(topic, mode) {
+      console.log('Setting topic:', topic, 'mode:', mode);  // Debug log
+      
+      const formData = new FormData();
+      formData.append('topic', topic);
+      formData.append('mode', mode);
+
+      // Get the overlay element
+      const modeOverlay = document.querySelector('.mode-selection-overlay');
+
+      // Hide the overlay first
+      if (modeOverlay) {
+          modeOverlay.classList.remove('visible');
+      }
+
+      fetch('/set-topic', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        console.log('Response status:', response.status);  // Debug log
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        console.log('Response data:', data);  // Debug log
+        if (data.success) {
+          // Remove the overlay after the animation
+          setTimeout(() => {
+            if (modeOverlay && modeOverlay.parentNode) {
+              modeOverlay.parentNode.removeChild(modeOverlay);
+            }
+            window.location.href = '/game';
+          }, 300); // Match the CSS transition duration
+        } else {
+          throw new Error(data.error || 'Failed to set topic and mode');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert(`Error: ${error.message}`);
+      });
+    }
+
+    function filterTopics() {
+      const searchText = document.getElementById('searchBar').value.toLowerCase();
+      document.querySelectorAll('.topic-btn').forEach(btn => {
+        const topic = btn.getAttribute('data-topic').toLowerCase();
+        btn.style.display = topic.includes(searchText) ? '' : 'none';
+      });
+    }
+    // Random topic
+    function randomTopic() {
+      const buttons = document.querySelectorAll('.topic-btn');
+      if (buttons.length > 0) {
+        const randomButton = buttons[Math.floor(Math.random() * buttons.length)];
+        const topic = randomButton.getAttribute('data-topic');
+        showModeDialog(topic);
+      }
+    }
+
+    // Dark mode toggle
+    const darkToggle = document.getElementById('darkToggle');
+    darkToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    };
+
+    // Initialize dark mode from localStorage
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark-mode');
+    }
+    </script>
+</body>
+</html>

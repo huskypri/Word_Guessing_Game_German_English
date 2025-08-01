@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to German Vocabulary Learning</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --background-color: #f0f2f5;
+            --text-color: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .welcome-container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 90%;
+            animation: fadeInUp 1s ease-out;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-title {
+            font-size: 3.5em;
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .german-flag {
+            width: 200px;
+            height: 120px;
+            margin: 2rem auto;
+            display: flex;
+            flex-direction: column;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .flag-stripe {
+            flex: 1;
+        }
+
+        .black { background-color: #000000; }
+        .red { background-color: #DD0000; }
+        .yellow { background-color: #FFCE00; }
+
+        .start-button {
+            display: inline-block;
+            padding: 1.2rem 3.5rem;
+            font-size: 1.5em;
+            background: linear-gradient(45deg, var(--primary-color), #2196F3);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .start-button:active {
+            transform: translateY(1px);
+        }
+
+        .start-button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+        }
+
+        .start-button:hover::after {
+            animation: buttonShine 1s;
+        }
+
+        @keyframes buttonShine {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+            background-color: #45a049;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            flex: 1;
+            min-width: 200px;
+            max-width: 250px;
+            padding: 1.5rem;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .feature-icon {
+            font-size: 2em;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .feature-desc {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .welcome-title {
+                font-size: 2.5em;
+            }
+
+            .welcome-subtitle {
+                font-size: 1.2em;
+            }
+
+            .welcome-container {
+                padding: 2rem;
+            }
+
+            .german-flag {
+                width: 150px;
+                height: 90px;
+            }
+
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .feature {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-container">
+        <div class="german-flag">
+            <div class="flag-stripe black"></div>
+            <div class="flag-stripe red"></div>
+            <div class="flag-stripe yellow"></div>
+        </div>
+        <h1 class="welcome-title">Learn German Vocabulary</h1>
+        <p class="welcome-subtitle">Master German words through interactive learning</p>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <h3 class="feature-title">Interactive Learning</h3>
+                <p class="feature-desc">Learn through engaging exercises and instant feedback</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📈</div>
+                <h3 class="feature-title">Track Progress</h3>
+                <p class="feature-desc">Monitor your learning journey with detailed statistics</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎮</div>
+                <h3 class="feature-title">Game-Based</h3>
+                <p class="feature-desc">Learn while having fun with our game-style approach</p>
+            </div>
+        </div>
+
+        <a href="/topics" class="start-button">Start Learning</a>
+    </div>
+</body>
+</html>
